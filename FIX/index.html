@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Skin Expert AI</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        /* --- CSS GLOBAL --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; color: #333; overflow-x: hidden; }
+
+        /* --- SCENE 1 & 2: INTRO & LOGIN --- */
+        #intro-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 9999; display: flex; justify-content: center; align-items: center; transition: all 0.8s ease-in-out; padding: 20px; }
+        .intro-content { text-align: center; transition: all 0.8s ease; max-width: 100%; }
+        .intro-title { font-size: clamp(2em, 5vw, 3em); color: #2c3e50; opacity: 0; animation: fadeIn 1s forwards; }
+        .intro-desc { font-size: clamp(1em, 3vw, 1.2em); color: #7f8c8d; margin-top: 10px; opacity: 0; animation: fadeIn 1s 0.5s forwards; }
+        .intro-btn { margin-top: 30px; padding: 12px 40px; border-radius: 50px; border: 2px solid #3498db; background: transparent; color: #3498db; font-weight: bold; font-size: 1.1em; cursor: pointer; opacity: 0; transition: all 0.3s; }
+        .intro-btn:hover { background: #3498db; color: white; }
+
+        /* Login Layout */
+        #login-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; display: none; z-index: 9990; background: white; display: flex; }
+        .login-left { width: 50%; height: 100%; background: white; display: flex; flex-direction: column; justify-content: center; padding: 60px; opacity: 0; transform: translateX(-50px); animation: slideInLeft 0.8s forwards; }
+        .login-right { width: 50%; height: 100%; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; transform: translateX(50px); animation: slideInRight 0.8s forwards; position: relative; }
+
+        .login-box { width: 450px; text-align: center; padding: 40px; transition: all 0.3s; }
+        .login-box h2 { font-size: 2.2em; margin-bottom: 30px; color: white; letter-spacing: 2px; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .login-input { width: 100%; padding: 16px; margin-bottom: 15px; border-radius: 50px; border: none; font-size: 1em; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: all 0.3s; background: rgba(255, 255, 255, 0.9); }
+        .login-input:focus { outline: none; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.4); background: #fff; transform: scale(1.02); }
+        #password-wrapper { max-height: 0; overflow: hidden; opacity: 0; transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); margin-bottom: 0; }
+        #password-wrapper.show { max-height: 80px; opacity: 1; margin-bottom: 15px; }
+        .login-submit { width: 100%; padding: 16px; border-radius: 50px; border: none; background: #2ecc71; color: white; font-weight: bold; font-size: 1.1em; cursor: pointer; transition: transform 0.2s; box-shadow: 0 5px 15px rgba(46, 204, 113, 0.4); margin-top: 10px; }
+        .login-submit:hover { transform: scale(1.05); background: #27ae60; }
+        .error-message { color: #ffadad; font-weight: bold; margin-top: 15px; font-size: 0.9em; display: none; animation: shake 0.3s; background: rgba(0,0,0,0.2); padding: 5px; border-radius: 10px; }
+        .admin-link { display: block; margin-top: 25px; color: rgba(255,255,255,0.9); text-decoration: underline; font-size: 0.9em; cursor: pointer; text-align: center; transition: opacity 0.3s; }
+        .back-link { display: none; margin-top: 15px; color: rgba(255,255,255,0.9); text-decoration: none; font-size: 0.9em; cursor: pointer; text-align: center; width: 100%; transition: opacity 0.3s; }
+
+        @keyframes slideInLeft { to { opacity: 1; transform: translateX(0); } }
+        @keyframes slideInRight { to { opacity: 1; transform: translateX(0); } }
+        .exit-left { animation: slideOutLeft 0.8s forwards; }
+        .exit-right { animation: slideOutRight 0.8s forwards; }
+        @keyframes slideOutLeft { to { transform: translateX(-100%); opacity: 0; } }
+        @keyframes slideOutRight { to { transform: translateX(100%); opacity: 0; } }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } 100% { transform: translateX(0); } }
+
+        /* --- MAIN APP --- */
+        #main-app { display: none; padding: 20px; opacity: 0; transform: translateY(100vh); padding-bottom: 50px; }
+        .slide-up-active { animation: slideUpFromBottom 1s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        .container { max-width: 1200px; margin: 0 auto; width: 100%; }
+        .header { background: #2c3e50; color: white; padding: 30px; text-align: center; border-radius: 20px; margin-bottom: 30px; position: relative; }
+        .logout-user-btn { position: absolute; top: 20px; right: 20px; background: rgba(255,255,255,0.2); color: white; border: 1px solid white; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-size: 0.9em; transition: background 0.3s; }
+        .logout-user-btn:hover { background: rgba(255,255,255,0.4); }
+        .layout-wrapper { display: grid; grid-template-columns: 1.5fr 1fr; gap: 30px; align-items: start; height: calc(100vh - 200px); min-height: 600px; }
+        .left-panel { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); height: 100%; max-height: 80vh; display: flex; flex-direction: column; overflow: hidden; }
+        .left-panel h2 { margin-bottom: 20px; color: #2c3e50; border-bottom: 2px solid #f0f2f5; padding-bottom: 15px; flex-shrink: 0; }
+        #questionnaire-form { overflow-y: auto; padding-right: 15px; flex-grow: 1; }
+        .right-panel { height: 100%; display: flex; flex-direction: column; }
+        
+        .question-card { background: #ffffff; border: none; border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.02), 0 1px 3px rgba(0,0,0,0.05); position: relative; overflow: hidden; }
+        .question-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: linear-gradient(to bottom, #3498db, #2980b9); }
+        .question-text { font-size: 1.1em; margin-bottom: 15px; font-weight: 600; color: #2c3e50; line-height: 1.5; }
+        .radio-group { display: flex; gap: 10px; width: 100%; }
+        .radio-group input[type="radio"] { display: none; }
+        .radio-btn-label { flex: 1; padding: 12px; text-align: center; background: #ecf0f1; color: #7f8c8d; border-radius: 8px; cursor: pointer; font-weight: bold; border: 2px solid transparent; font-size: 0.9em; transition: all 0.2s; }
+        input[value="1"]:checked + label { background: #2ecc71; color: white; border-color: #27ae60; }
+        input[value="0"]:checked + label { background: #e74c3c; color: white; border-color: #c0392b; }
+        .analyze-btn { width: 100%; padding: 18px; background: linear-gradient(135deg, #3498db 0%, #2980b9 100%); color: white; border: none; border-radius: 15px; font-weight: bold; cursor: pointer; margin-bottom: 20px; flex-shrink: 0; }
+        .result-panel { background: #fff; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); display: none; flex-grow: 1; flex-direction: column; overflow: hidden; }
+        .result-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 20px; text-align: center; color: white; flex-shrink: 0; }
+        .result-scroll-area { overflow-y: auto; padding: 20px; max-height: 60vh; }
+        .skin-badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 5px 20px; border-radius: 50px; font-size: 1.5em; font-weight: 800; margin-top: 5px; }
+        .info-card { background: #f8f9fa; border-left: 5px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 8px; }
+        .card-alasan { border-color: #f39c12; background: #fef9e7; }
+        .card-bahan { border-color: #27ae60; background: #eafaf1; }
+        .card-tips { border-color: #3498db; background: #ebf5fb; }
+        .budget-section { text-align: center; margin-top: 20px; padding-top: 15px; border-top: 1px dashed #ccc; }
+        .product-item { background: white; padding: 10px; margin-bottom: 10px; border: 1px solid #eee; display: flex; justify-content: space-between; border-radius: 10px; flex-wrap: wrap; text-align: left;}
+        .detail-user-btn { width: 100%; padding: 12px; background: #34495e; color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+        /* --- ADMIN DASHBOARD --- */
+        #admin-dashboard { display: none; height: 100vh; width: 100vw; background: #ecf0f1; overflow: hidden; position: relative; }
+        
+        /* OVERLAY UNTUK MOBILE MENU */
+        #mobile-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 1999; backdrop-filter: blur(2px); 
+            opacity: 0; transition: opacity 0.3s;
+        }
+        #mobile-overlay.active { display: block; opacity: 1; }
+
+        .admin-layout-wrapper { display: flex; height: 100%; }
+        
+        .admin-sidebar { 
+            width: 260px; background: #2c3e50; color: white; display: flex; flex-direction: column; padding: 20px; 
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1); transition: all 0.3s; 
+            z-index: 2002; /* [UPDATE] Z-Index dibuat lebih tinggi dari hamburger */
+        }
+        
+        .sidebar-header { font-size: 1.5em; font-weight: bold; text-align: center; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .menu-item { padding: 15px 20px; margin-bottom: 10px; border-radius: 8px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 10px; font-size: 1em; }
+        .menu-item:hover { background: rgba(255,255,255,0.1); }
+        .menu-item.active { background: #3498db; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .menu-logout { margin-top: auto; background: #c0392b; text-align: center; justify-content: center; }
+        .admin-content { flex: 1; padding: 30px; overflow-y: auto; background: #f4f6f9; position: relative; }
+        .admin-section { display: none; animation: fadeIn 0.4s; }
+        .admin-section.active { display: block; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); flex-wrap: wrap; gap: 10px; }
+        .table-container { overflow-x: auto; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); background: white; }
+        .admin-table { width: 100%; border-collapse: collapse; background: white; white-space: nowrap; }
+        .admin-table th, .admin-table td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+        .admin-table th { background: #34495e; color: white; }
+        .btn-del { background: #e74c3c; color: white; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; }
+        .btn-detail { background: #3498db; color: white; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; margin-right: 5px; }
+        .form-add { background: white; padding: 25px; border-radius: 10px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-left: 5px solid #27ae60; }
+        .form-add input, .form-add select { padding: 10px; margin-right: 10px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        .btn-add { background: #27ae60; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 5px; font-weight: bold; }
+        
+        /* HAMBURGER */
+        .hamburger { 
+            display: none; position: absolute; top: 15px; left: 15px; font-size: 24px; cursor: pointer; 
+            z-index: 2001; /* [UPDATE] Z-Index lebih rendah dari sidebar */
+            color: #2c3e50; background: rgba(255,255,255,0.9); padding: 5px 10px; border-radius: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); 
+        }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(5px); z-index: 10000; display: none; justify-content: center; align-items: center; animation: fadeIn 0.3s; padding: 20px; }
+        .modal-box { background: white; padding: 25px; border-radius: 15px; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 100%; max-width: 500px; transform: scale(0.8); animation: popIn 0.3s forwards; }
+        .modal-btn-group { display: flex; justify-content: space-between; gap: 10px; }
+        .btn-modal { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-yes { background: #e74c3c; color: white; }
+        .btn-no { background: #ecf0f1; color: #333; }
+        .modal-detail-box { width: 100%; max-width: 700px; text-align: left; max-height: 90vh; overflow-y: auto; }
+        #success-toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #27ae60; color: white; padding: 15px 30px; border-radius: 50px; z-index: 10001; display: none; animation: slideDownFade 0.5s ease-out; font-weight: bold; text-align: center; width: 90%; max-width: 400px; }
+
+        @keyframes popIn { to { transform: scale(1); } }
+        @keyframes fadeIn { to { opacity: 1; } }
+        @keyframes slideUpFromBottom { 0% { transform: translateY(100vh); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+        @keyframes slideDownFade { from { top: -50px; opacity: 0; } to { top: 20px; opacity: 1; } }
+
+        /* ========================================= */
+        /* MEDIA QUERIES (RESPONSIVE)                */
+        /* ========================================= */
+        
+        @media (max-width: 900px) {
+            .login-left { display: none !important; } 
+            .login-right { width: 100%; padding: 20px; animation: fadeIn 0.8s forwards !important; transform: none !important; }
+            .login-box { width: 100%; max-width: 400px; padding: 35px 25px; background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 20px; box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2); }
+            .login-box h2 { font-size: 1.8em; margin-bottom: 20px; }
+            .login-input { font-size: 16px; }
+            
+            /* Admin Sidebar Toggle */
+            .admin-layout-wrapper { position: relative; }
+            .admin-sidebar { position: fixed; left: -270px; top: 0; height: 100%; box-shadow: 5px 0 20px rgba(0,0,0,0.3); }
+            .admin-sidebar.open { left: 0; }
+            .hamburger { display: block; }
+            .admin-content { padding: 15px; padding-top: 60px; width: 100%; }
+            .layout-wrapper { display: flex; flex-direction: column; height: auto; }
+            .left-panel { max-height: 50vh; width: 100%; padding: 20px; }
+            .right-panel { width: 100%; height: auto; }
+            .container { padding: 0 10px; }
+            .header { padding: 20px; margin-bottom: 20px; }
+            .header h1 { font-size: 1.4em; }
+        }
+        
+        @media (min-width: 901px) {
+            #mobile-overlay, .hamburger { display: none !important; }
+        }
+
+        @media (max-width: 480px) {
+            .intro-title { font-size: 2.2em; }
+            .form-add input, .form-add select { width: 100%; margin-right: 0; }
+            .btn-add { width: 100%; }
+            .section-header { flex-direction: column; align-items: flex-start; }
+            .modal-box { padding: 20px; width: 95%; }
+            .modal-btn-group { flex-direction: column; }
+            .btn-modal { width: 100%; margin-bottom: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-overlay">
+        <div class="intro-content" id="intro-content">
+            <div class="intro-title">Skin Expert AI</div>
+            <div class="intro-desc">Temukan Solusi Terbaik untuk Kulitmu</div>
+            <button class="intro-btn" onclick="goToLogin()">MULAI KONSULTASI</button>
+        </div>
+    </div>
+
+    <div id="login-container">
+        <div class="login-left" id="panel-left">
+            <h1 style="color: #2c3e50; font-size: clamp(2.5em, 4vw, 4em); margin-bottom: 20px; font-weight: 800;">Skin Expert AI</h1>
+            <p style="color: #7f8c8d; font-size: clamp(1em, 1.5vw, 1.3em); line-height: 1.6;">
+                Kami menggunakan algoritma cerdas untuk menganalisis kondisi kulitmu dan memberikan rekomendasi produk yang tepat sasaran.
+            </p>
+        </div>
+        <div class="login-right" id="panel-right">
+            <div class="login-box">
+                <h2>WELCOME</h2>
+                <input type="text" id="username" class="login-input" placeholder="Masukkan Nama Kamu" required autocomplete="off">
+                <div id="password-wrapper">
+                    <input type="password" id="password" class="login-input" placeholder="Password Admin">
+                </div>
+                <button class="login-submit" onclick="handleLogin()">SUBMIT</button>
+                <p id="login-error" class="error-message">⚠️ Data tidak boleh kosong!</p>
+                <a class="admin-link" id="btn-admin-mode" onclick="enableAdminMode()">Masuk sebagai admin?</a>
+                <a class="back-link" id="btn-back-mode" onclick="disableAdminMode()">Kembali</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app">
+        <div class="container">
+            <div class="header">
+                <button class="logout-user-btn" onclick="showLogoutModal()">Keluar</button>
+                <h1>✨ Halo, <span id="user-display-name">User</span>!</h1>
+                <p>Silakan jawab pertanyaan di bawah ini.</p>
+            </div>
+            <div class="layout-wrapper">
+                <div class="left-panel">
+                    <h2>📋 Daftar Gejala</h2>
+                    <form id="questionnaire-form">
+                        <p style="text-align: center; color: #666;">Memuat data...</p>
+                    </form>
+                </div>
+                <div class="right-panel">
+                    <button class="analyze-btn" onclick="analyzeSkin()">🔍 ANALISIS KULIT SAYA</button>
+                    <p id="analysis-error" class="error-message">⚠️ Mohon pilih minimal satu kondisi 'YA'</p>
+                    <div id="placeholder-result" style="background: white; padding: 30px; border-radius: 20px; text-align: center; color: #888;">
+                        <p style="font-size: 3em;">👈</p>
+                        <p>Jawab pertanyaan, lalu klik tombol analisis.</p>
+                    </div>
+                    
+                    <div id="result-display" class="result-panel">
+                        <div class="result-header">
+                            <div>Tipe Kulit Kamu:</div>
+                            <div class="skin-badge" id="skin-type-name">-</div>
+                        </div>
+                        <div class="result-scroll-area">
+                            <div class="info-card card-alasan"><h4>🔍 Analisis:</h4><span id="alasan-text">-</span></div>
+                            <div class="info-card card-bahan"><h4>🧪 Bahan Aktif:</h4><span id="bahan-aktif">-</span></div>
+                            <div class="info-card card-tips"><h4>💡 Tips:</h4><span id="tips">-</span></div>
+                            <div class="budget-section">
+                                <h4>💰 Rekomendasi Produk</h4>
+                                <div style="display: flex; gap: 5px; justify-content: center; margin: 10px 0;">
+                                    <button onclick="showProducts('low')" style="padding: 5px 10px; cursor:pointer;">Hemat</button>
+                                    <button onclick="showProducts('mid')" style="padding: 5px 10px; cursor:pointer;">Standard</button>
+                                    <button onclick="showProducts('high')" style="padding: 5px 10px; cursor:pointer;">Sultan</button>
+                                </div>
+                                <div id="product-container"></div>
+                            </div>
+                        </div>
+                        
+                        <div style="padding: 0 20px 20px 20px;">
+                            <button class="detail-user-btn" onclick="showCurrentDetail()">📄 Lihat Detail</button>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="admin-dashboard">
+        <div class="hamburger" onclick="toggleSidebar()">☰</div>
+        
+        <div id="mobile-overlay" onclick="toggleSidebar()"></div>
+
+        <div class="admin-layout-wrapper">
+            <aside class="admin-sidebar" id="sidebar">
+                <div class="sidebar-header">Admin Panel</div>
+                <div class="menu-item active" onclick="switchAdminTab('users', this)">Data Pengunjung</div>
+                <div class="menu-item" onclick="switchAdminTab('gejala', this)">Data Gejala</div>
+                <div class="menu-item" onclick="switchAdminTab('produk', this)">Data Produk</div>
+                <div class="menu-item menu-logout" onclick="showLogoutModal()">Keluar</div>
+            </aside>
+            <main class="admin-content">
+                <div id="sec-users" class="admin-section active">
+                    <div class="section-header"><h2>Data Pengunjung</h2></div>
+                    <div class="table-container">
+                        <table class="admin-table">
+                            <thead><tr><th>No</th><th>Nama</th><th>Waktu</th><th>Aksi</th></tr></thead>
+                            <tbody id="tbl-users"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="sec-gejala" class="admin-section">
+                    <div class="section-header"><h2>Data Gejala</h2></div>
+                    <div class="form-add">
+                        <input id="add-q" placeholder="Pertanyaan..." style="width:50%">
+                        <select id="add-cat"><option value="oily">Oily</option><option value="dry">Dry</option><option value="normal">Normal</option><option value="sensi">Sensitif</option><option value="combo">Combo</option></select>
+                        <input id="add-bobot" placeholder="Bobot" type="number" style="width:80px">
+                        <button class="btn-add" onclick="addGejala()">Simpan</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="admin-table">
+                            <thead><tr><th>Pertanyaan</th><th>Kategori</th><th>Bobot</th><th>Aksi</th></tr></thead>
+                            <tbody id="tbl-gejala"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="sec-produk" class="admin-section">
+                    <div class="section-header"><h2>Data Produk</h2></div>
+                    <div class="form-add">
+                        <input id="add-p-nama" placeholder="Nama">
+                        <input id="add-p-jenis" placeholder="Jenis">
+                        <select id="add-p-kode"><option value="oily">Oily</option><option value="dry">Dry</option><option value="normal">Normal</option><option value="sensi">Sensitif</option><option value="combo">Combo</option></select>
+                        <select id="add-p-budget"><option value="low">Low</option><option value="mid">Mid</option><option value="high">High</option></select>
+                        <input id="add-p-harga" placeholder="Harga">
+                        <button class="btn-add" onclick="addProduk()">Simpan</button>
+                    </div>
+                    <div class="table-container">
+                        <table class="admin-table">
+                            <thead><tr><th>Nama</th><th>Jenis</th><th>Tipe</th><th>Budget</th><th>Aksi</th></tr></thead>
+                            <tbody id="tbl-produk"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="logout-modal" class="modal-overlay">
+        <div class="modal-box"><h3>Konfirmasi</h3><p>Apakah kamu ingin keluar?</p><div class="modal-btn-group"><button class="btn-modal btn-no" onclick="closeModal('logout-modal')">Tidak</button><button class="btn-modal btn-yes" onclick="confirmLogout()">Ya, Keluar</button></div></div>
+    </div>
+    <div id="delete-modal" class="modal-overlay">
+        <div class="modal-box"><h3>Konfirmasi Hapus</h3><p id="delete-msg">Hapus data ini?</p><div class="modal-btn-group"><button class="btn-modal btn-no" onclick="closeModal('delete-modal')">Batal</button><button class="btn-modal btn-yes" onclick="executeDelete()">Ya, Hapus</button></div></div>
+    </div>
+    <div id="detail-modal" class="modal-overlay">
+        <div class="modal-box modal-detail-box">
+            <h3>📄 Detail Analisis</h3>
+            <div id="detail-view-area" style="padding: 20px; border: 1px solid #eee; margin: 20px 0; border-radius: 10px;">
+                <div class="detail-row"><div class="detail-label">Nama Pengunjung:</div><div class="detail-value" id="det-name">-</div></div>
+                <div class="detail-row"><div class="detail-label">Waktu Analisis:</div><div class="detail-value" id="det-time">-</div></div>
+                <div class="detail-row"><div class="detail-label">Hasil Tipe Kulit:</div><div class="detail-value" style="color:#3498db; font-weight:bold;" id="det-result">-</div></div>
+                <div class="detail-row" style="border:none;"><div class="detail-label">Gejala yang dialami:</div><ul class="detail-list" id="det-symptoms"></ul></div>
+            </div>
+            <div class="modal-btn-group">
+                <button class="btn-modal btn-no" onclick="closeModal('detail-modal')">Tutup</button>
+                <button class="btn-modal btn-yes" style="background:#2c3e50;" onclick="downloadPDF()">Download Laporan Resmi (PDF)</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="pdf-template" style="display: none; width: 100%; font-family: 'Helvetica', 'Arial', sans-serif; color: #333; line-height: 1.6; background:white; padding: 20px;">
+        <div style="border-bottom: 4px solid #2c3e50; padding-bottom: 20px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;">
+            <div><h1 style="color: #2c3e50; font-size: 26px; margin: 0; font-weight: 800; letter-spacing: 1px;">SKIN EXPERT AI</h1><p style="font-size: 12px; color: #7f8c8d; margin: 5px 0 0 0;">AI-Powered Dermatology Assistant System</p></div>
+            <div style="text-align: right;"><h3 style="margin: 0; color: #3498db;">Laporan Analisis Kulit</h3><p style="font-size: 12px; margin: 5px 0 0 0;">No. Referensi: <span id="pdf-id-laporan" style="font-weight:bold;">#REQ-000</span></p><p style="font-size: 12px; margin: 0;">Tanggal: <span id="pdf-date">DD/MM/YYYY</span></p></div>
+        </div>
+        <div style="background-color: #f8f9fa; padding: 25px; border-radius: 5px; border: 1px solid #e0e0e0; margin-bottom: 30px;">
+            <table style="width: 100%; border-collapse: collapse;"><tr><td style="width: 180px; font-weight: bold; color:#555;">Nama Pengunjung</td><td>: <span id="pdf-name" style="font-weight: bold; font-size:1.1em; text-transform: uppercase;">-</span></td></tr><tr><td style="font-weight: bold; color:#555;">Waktu Konsultasi</td><td>: <span id="pdf-time">-</span></td></tr></table>
+        </div>
+        <div style="margin-bottom: 30px;"><h3 style="border-bottom: 2px solid #eee; padding-bottom: 10px; color: #2c3e50; font-size: 14px;">Hasil Diagnosis Sistem</h3><div style="background: #eaf2f8; border-left: 6px solid #3498db; padding: 20px; margin: 10px 0;"><h2 id="pdf-result" style="margin: 0; color: #2980b9; font-size: 24px; font-weight: 800;">TIPE KULIT</h2></div></div>
+        <div style="margin-bottom: 20px; min-height: 150px;"><h3 style="border-bottom: 2px solid #eee; padding-bottom: 10px; color: #2c3e50; font-size: 14px;">Gejala Klinis</h3><ul id="pdf-symptoms" style="margin-top: 15px; padding-left: 20px; color: #444;"></ul></div>
+        <div style="margin-top: 50px; font-size: 10px; color: #95a5a6; text-align: center; border-top: 1px solid #eee; padding-top: 20px;"><p><strong>DISCLAIMER MEDIS:</strong> Laporan ini dihasilkan secara otomatis oleh sistem kecerdasan buatan (AI) Skin Expert.</p><p style="margin-top:5px;"><em>Dicetak otomatis pada: <span id="pdf-print-time">-</span></em></p></div>
+    </div>
+
+    <div id="success-toast">✅ Data berhasil ditambahkan!</div>
+
+    <script>
+        // ====================================================================
+        // GANTI API_URL SESUAI SERVER ANDA
+        // ====================================================================
+        const API_URL = 'https://apiv4.2024b.my.id/api'; 
+        
+        let isAdminMode = false;
+        let diagnosisData = {};
+        let currentQuestions = [];
+        let finalSkinCode = '';
+        let pendingDeleteId = null;
+        let pendingDeleteType = null;
+        let currentUserId = null;
+        let currentUserName = null; 
+        let currentSymptoms = [];
+        let currentAnalysisTime = "";
+        let adminUsersData = [];
+
+        window.onload = function() { setTimeout(() => { document.getElementById('intro-content').style.transform = "translateY(-50px)"; document.querySelector('.intro-btn').style.opacity = "1"; }, 3000); };
+        function goToLogin() { document.querySelector('.intro-btn').style.opacity = "0"; setTimeout(() => { document.getElementById('intro-overlay').style.opacity = "0"; setTimeout(() => { document.getElementById('intro-overlay').style.display = "none"; document.getElementById('login-container').style.display = "flex"; }, 800); }, 500); }
+
+        function enableAdminMode() { isAdminMode = true; toggleError(false); document.getElementById('btn-admin-mode').style.display='none'; document.getElementById('btn-back-mode').style.display='block'; document.getElementById('password-wrapper').classList.add('show'); document.getElementById('username').placeholder="Username"; }
+        function disableAdminMode() { isAdminMode = false; toggleError(false); document.getElementById('btn-back-mode').style.display='none'; document.getElementById('btn-admin-mode').style.display='block'; document.getElementById('password-wrapper').classList.remove('show'); document.getElementById('username').placeholder="Masukkan Nama Kamu"; }
+        function toggleError(show, msg) { const el = document.getElementById('login-error'); el.innerText = msg || "Error"; el.style.display = show ? 'block' : 'none'; }
+
+        async function handleLogin() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+            if(!u) return toggleError(true, "Isi nama/username!");
+            if(isAdminMode && !p) return toggleError(true, "Isi password!");
+            toggleError(false);
+
+            try {
+                if(isAdminMode) {
+                    const res = await fetch(API_URL + '/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u, password: p }) });
+                    const d = await res.json();
+                    if(res.ok) { currentUserName = u; animateLogin('admin-dashboard'); await loadAdminData(); } 
+                    else toggleError(true, d.error || "Login Gagal!");
+                } else {
+                    const res = await fetch(API_URL + '/user_login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: u }) });
+                    const d = await res.json();
+                    if(res.ok && d.status === 'success') { currentUserId = d.id; currentUserName = u; document.getElementById('user-display-name').textContent = u; animateLogin('main-app'); await loadUserData(); } 
+                    else toggleError(true, d.error || "Login User Gagal!");
+                }
+            } catch (error) { console.error(error); toggleError(true, "Koneksi ke server gagal."); }
+        }
+
+        function animateLogin(targetId) {
+            document.getElementById('panel-left').classList.add('exit-left'); document.getElementById('panel-right').classList.add('exit-right');
+            setTimeout(() => { document.getElementById('login-container').style.display = 'none'; document.getElementById(targetId).style.display = 'block'; document.getElementById(targetId).classList.add('slide-up-active'); }, 800);
+        }
+
+        async function loadUserData() {
+            try {
+                const res = await fetch(API_URL + '/data_diagnosis');
+                const d = await res.json();
+                currentQuestions = d.pertanyaan; diagnosisData = d.rekomendasi;
+                const f = document.getElementById('questionnaire-form'); f.innerHTML = '';
+                currentQuestions.forEach((q, i) => { f.innerHTML += `<div class="question-card"><div class="question-text">${i+1}. ${q.Pertanyaan}</div><div class="radio-group"><input type="radio" id="q${i}_n" name="q${i}" value="0" data-bobot="0" checked><label for="q${i}_n" class="radio-btn-label">TIDAK</label><input type="radio" id="q${i}_y" name="q${i}" value="1" data-bobot="${q.Bobot || 0}"><label for="q${i}_y" class="radio-btn-label">YA</label></div></div>`; });
+            } catch (e) { document.getElementById('questionnaire-form').innerHTML = `<p style="text-align: center; color: red;">Error memuat data.</p>`; }
+        }
+
+        function analyzeSkin() {
+            const form = new FormData(document.getElementById('questionnaire-form'));
+            let scores = {}, hasYes = false, symptomsList = [];
+            currentQuestions.forEach((q, i) => { if(form.get(`q${i}`) === '1') { hasYes = true; scores[q.Kategori_Kulit] = (scores[q.Kategori_Kulit] || 0) + parseInt(q.Bobot); symptomsList.push(q.Pertanyaan); } });
+            if(!hasYes) { document.getElementById('analysis-error').style.display = 'block'; return; }
+            document.getElementById('analysis-error').style.display = 'none';
+            let max = -1, resKey = 'normal';
+            for(let k in scores) if(scores[k] > max) { max = scores[k]; resKey = k; }
+            finalSkinCode = resKey; currentSymptoms = symptomsList;
+            
+            const now = new Date(); currentAnalysisTime = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            
+            fetch(API_URL + '/save_analysis', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: currentUserId, tipe: diagnosisData[resKey].tipe.toUpperCase(), gejala: symptomsList.join(" | ") }) });
+            displayResult(resKey);
+        }
+
+        function displayResult(code) {
+            const r = diagnosisData[code];
+            document.getElementById('skin-type-name').textContent = r.tipe.toUpperCase();
+            document.getElementById('alasan-text').textContent = "Berdasarkan gejala dominan yang kamu pilih.";
+            document.getElementById('bahan-aktif').textContent = r.bahan;
+            document.getElementById('tips').textContent = r.tips;
+            document.getElementById('placeholder-result').style.display = 'none';
+            document.getElementById('result-display').style.display = 'flex';
+            document.getElementById('product-container').innerHTML = '<p align="center">Pilih budget...</p>';
+        }
+
+        function showProducts(tier) {
+            const p = diagnosisData[finalSkinCode].produk[tier];
+            const c = document.getElementById('product-container'); c.innerHTML = '';
+            if(!p || p.length===0) c.innerHTML = 'Kosong';
+            else p.forEach(x => c.innerHTML += `<div class="product-item"><div><small>${x[0]}</small><br><b>${x[1]}</b></div><div style="color:#27ae60;font-weight:bold;">${x[2]}</div></div>`);
+        }
+
+        function generatePDFData() {
+            const userName = currentUserName || "Tamu";
+            const reportDate = currentAnalysisTime || new Date().toLocaleString();
+            let resultType = (finalSkinCode && diagnosisData[finalSkinCode]) ? diagnosisData[finalSkinCode].tipe.toUpperCase() : finalSkinCode.toUpperCase();
+            document.getElementById('pdf-name').innerText = userName; document.getElementById('pdf-time').innerText = reportDate;
+            document.getElementById('pdf-date').innerText = new Date().toLocaleDateString('id-ID'); document.getElementById('pdf-result').innerText = resultType;
+            document.getElementById('pdf-id-laporan').innerText = "REQ-" + Math.floor(Math.random() * 90000 + 10000);
+            document.getElementById('pdf-print-time').innerText = new Date().toLocaleString();
+            const listPdf = document.getElementById('pdf-symptoms'); listPdf.innerHTML = '';
+            if (currentSymptoms.length > 0) currentSymptoms.forEach(g => listPdf.innerHTML += `<li style="margin-bottom: 8px;">${g}</li>`);
+            else listPdf.innerHTML = '<li>Tidak ada gejala spesifik.</li>';
+        }
+
+        function downloadPDF() {
+            generatePDFData();
+            const element = document.getElementById('pdf-template'); element.style.display = 'block'; 
+            html2pdf().set({ margin: [10, 15], filename: `Report_${currentUserName}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'mm', format: 'a4' } }).from(element).save().then(() => element.style.display = 'none');
+        }
+
+        async function loadAdminData() {
+            try {
+                const resData = await fetch(API_URL + '/data_diagnosis'); const dData = await resData.json(); diagnosisData = dData.rekomendasi;
+                const resUsers = await fetch(API_URL + '/admin/users'); const dUsers = await resUsers.json(); adminUsersData = dUsers;
+                const resGejala = await fetch(API_URL + '/admin/gejala'); const dGejala = await resGejala.json();
+                const resProd = await fetch(API_URL + '/admin/produk'); const dProd = await resProd.json();
+                
+                const tG = document.getElementById('tbl-gejala'); tG.innerHTML = ''; 
+                dGejala.forEach(g => tG.innerHTML += `<tr><td>${g.Pertanyaan}</td><td>${g.Kategori_Kulit}</td><td>${g.Bobot}</td><td><button class="btn-del" onclick="confirmDelete('gejala', ${g.id})">Hapus</button></td></tr>`);
+                const tU = document.getElementById('tbl-users'); tU.innerHTML = '';
+                dUsers.forEach((u, i) => tU.innerHTML += `<tr><td>${i+1}</td><td>${u.username}</td><td>${u.waktu_akses || '-'}</td><td><button class="btn-detail" onclick="showUserDetail(${i})">Detail</button><button class="btn-del" onclick="confirmDelete('user', '${u.id}')">Hapus</button></td></tr>`);
+                const tP = document.getElementById('tbl-produk'); tP.innerHTML = ''; 
+                dProd.forEach(p => tP.innerHTML += `<tr><td>${p.Nama_Produk}</td><td>${p.Jenis_Produk}</td><td>${p.Kode}</td><td>${p.Budget}</td><td><button class="btn-del" onclick="confirmDelete('produk', ${p.id})">Hapus</button></td></tr>`);
+            } catch (e) { console.error(e); alert("Gagal memuat data Admin."); }
+        }
+
+        function showUserDetail(index) {
+            const user = adminUsersData[index];
+            currentUserName = user.username; currentAnalysisTime = user.waktu_akses; finalSkinCode = user.hasil_tipe; 
+            currentSymptoms = user.gejala_dipilih ? user.gejala_dipilih.split(" | ") : [];
+            document.getElementById('det-name').textContent = user.username; document.getElementById('det-time').textContent = user.waktu_akses || "-";
+            document.getElementById('det-result').textContent = user.hasil_tipe || "-";
+            const list = document.getElementById('det-symptoms'); list.innerHTML = '';
+            if(currentSymptoms.length > 0) currentSymptoms.forEach(g => list.innerHTML += `<li>${g}</li>`); else list.innerHTML = '<li>Tidak ada data</li>';
+            document.getElementById('detail-modal').style.display = 'flex';
+        }
+
+        function showCurrentDetail() {
+            document.getElementById('det-name').textContent = currentUserName; document.getElementById('det-time').textContent = currentAnalysisTime;
+            document.getElementById('det-result').textContent = (diagnosisData[finalSkinCode]) ? diagnosisData[finalSkinCode].tipe.toUpperCase() : "BELUM ADA HASIL";
+            const list = document.getElementById('det-symptoms'); list.innerHTML = '';
+            if(currentSymptoms.length > 0) currentSymptoms.forEach(g => list.innerHTML += `<li>${g}</li>`); else list.innerHTML = '<li>Tidak ada data</li>';
+            document.getElementById('detail-modal').style.display = 'flex';
+        }
+
+        function showLogoutModal() { document.getElementById('logout-modal').style.display = 'flex'; }
+        function confirmLogout() { location.reload(); }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        
+        // --- [UPDATE] LOGIC TOGGLE SIDEBAR ---
+        function toggleSidebar() { 
+            const sb = document.getElementById('sidebar');
+            const ov = document.getElementById('mobile-overlay');
+            const hb = document.querySelector('.hamburger'); 
+            
+            // Cek apakah sidebar sedang tertutup (akan dibuka)
+            const isOpening = !sb.classList.contains('open');
+
+            sb.classList.toggle('open'); 
+            
+            if(isOpening) {
+                // Kalo BUKA:
+                ov.classList.add('active');
+                if(hb) hb.style.display = 'none'; // Langsung hilangkan tombol
+            } else {
+                // Kalo TUTUP:
+                ov.classList.remove('active');
+                // Tunda pemunculan tombol sampai animasi sidebar selesai (300ms)
+                setTimeout(() => {
+                   if(hb) hb.style.display = ''; 
+                }, 300); // 300ms sesuai transition di CSS
+            }
+        }
+        
+        function switchAdminTab(t,el) { 
+            document.querySelectorAll('.admin-section').forEach(e=>e.classList.remove('active')); 
+            document.getElementById('sec-'+t).classList.add('active'); 
+            document.querySelectorAll('.menu-item').forEach(e=>e.classList.remove('active')); 
+            if(el) el.classList.add('active'); 
+            
+            const sb = document.getElementById('sidebar');
+            if(window.innerWidth <= 900 && sb.classList.contains('open')) {
+                toggleSidebar();
+            }
+        }
+        
+        function confirmDelete(t, id) { pendingDeleteType=t; pendingDeleteId=id; document.getElementById('delete-modal').style.display='flex'; }
+        async function executeDelete() { 
+            closeModal('delete-modal'); 
+            let endpoint = API_URL + `/admin/${pendingDeleteType === 'user' ? 'users' : pendingDeleteType}/${pendingDeleteId}`;
+            try { const res = await fetch(endpoint, { method: 'DELETE' }); if (!res.ok) throw new Error(); showSuccess("Data dihapus!"); await loadAdminData(); } catch (e) { alert("Gagal menghapus."); }
+        }
+        async function addGejala() { 
+            try { await fetch(API_URL + '/admin/gejala', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ Pertanyaan: document.getElementById('add-q').value, Kategori_Kulit: document.getElementById('add-cat').value, Bobot: document.getElementById('add-bobot').value }) }); document.getElementById('add-q').value=''; showSuccess(); await loadAdminData(); } catch (e) { alert("Gagal."); }
+        }
+        async function addProduk() { 
+            try { await fetch(API_URL + '/admin/produk', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ Nama_Produk: document.getElementById('add-p-nama').value, Jenis_Produk: document.getElementById('add-p-jenis').value, Kode: document.getElementById('add-p-kode').value, Budget: document.getElementById('add-p-budget').value, Harga: document.getElementById('add-p-harga').value }) }); document.getElementById('add-p-nama').value=''; showSuccess(); await loadAdminData(); } catch (e) { alert("Gagal."); }
+        }
+        function showSuccess(msg) { const t=document.getElementById('success-toast'); t.textContent = msg || "✅ Berhasil!"; t.style.display='block'; setTimeout(()=>t.style.display='none',3000); }
+    </script>
+</body>
+</html>

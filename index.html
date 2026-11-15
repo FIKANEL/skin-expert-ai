@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skin Expert AI - Web Client</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .question-card {
+            background: #ffffff;
+            border: 2px solid #e8eaf0;
+            border-left: 5px solid #3498db;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            border-color: #3498db;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .question-card p {
+            font-size: 1.1em;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 30px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .radio-option input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #3498db;
+        }
+
+        .radio-option label {
+            margin-left: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            color: #555;
+        }
+
+        .analyze-btn {
+            width: 100%;
+            padding: 18px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .analyze-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .analyze-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-panel {
+            margin-top: 40px;
+            padding: 30px;
+            background: #ecf7fd;
+            border-radius: 15px;
+            border: 2px solid #3498db;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-panel h2 {
+            color: #2c3e50;
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .skin-type-badge {
+            display: inline-block;
+            background: #e74c3c;
+            color: white;
+            padding: 10px 30px;
+            border-radius: 25px;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .info-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 2px solid #e8eaf0;
+        }
+
+        .info-box strong {
+            color: #2c3e50;
+            font-size: 1.1em;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .info-box span {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .budget-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #e8eaf0;
+        }
+
+        .budget-section h3 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .budget-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .budget-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .budget-btn.low {
+            background: #27ae60;
+        }
+
+        .budget-btn.low:hover {
+            background: #229954;
+        }
+
+        .budget-btn.mid {
+            background: #3498db;
+        }
+
+        .budget-btn.mid:hover {
+            background: #2980b9;
+        }
+
+        .budget-btn.high {
+            background: #8e44ad;
+        }
+
+        .budget-btn.high:hover {
+            background: #7d3c98;
+        }
+
+        .budget-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .product-list {
+            margin-top: 25px;
+        }
+
+        .product-list h4 {
+            color: #2c3e50;
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .product-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 2px solid #e8eaf0;
+            transition: all 0.3s ease;
+        }
+
+        .product-item:hover {
+            border-color: #3498db;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.15);
+            transform: translateX(5px);
+        }
+
+        .product-type {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .product-name {
+            color: #2c3e50;
+            font-weight: 500;
+        }
+
+        .product-price {
+            color: #27ae60;
+            font-weight: bold;
+            float: right;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .radio-group {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .budget-buttons {
+                flex-direction: column;
+            }
+
+            .budget-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✨ Skin Expert AI</h1>
+            <p>Analisis Tipe Kulit & Rekomendasi Skincare Personalmu</p>
+        </div>
+
+        <div class="content">
+            <h2 class="section-title">📋 Kuesioner Analisis</h2>
+            <form id="questionnaire-form">
+            </form>
+
+            <button class="analyze-btn" onclick="analyzeSkin()">
+                🔍 ANALISIS KULIT SAYA SEKARANG
+            </button>
+
+            <div id="result-display" class="result-panel" style="display: none;">
+                <h2>Tipe Kulit Kamu: <span class="skin-type-badge" id="skin-type-name">?</span></h2>
+                
+                <div class="info-box">
+                    <strong>🧪 Kandungan Skincare yang Cocok:</strong>
+                    <span id="bahan-aktif">-</span>
+                </div>
+
+                <div class="info-box">
+                    <strong>💡 Tips Perawatan:</strong>
+                    <span id="tips">-</span>
+                </div>
+
+                <div id="budget-selection" class="budget-section" style="display: none;">
+                    <h3>💰 Pilih Budget Rekomendasi Produk</h3>
+                    <div class="budget-buttons">
+                        <button class="budget-btn low" onclick="showProducts('low')">💸 Hemat<br>(< 100rb)</button>
+                        <button class="budget-btn mid" onclick="showProducts('mid')">⚖️ Standard<br>(100-300rb)</button>
+                        <button class="budget-btn high" onclick="showProducts('high')">💎 Premium<br>(> 300rb)</button>
+                    </div>
+                    <div id="product-list" class="product-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'https://apiv4.2024b.my.id//api';
+        let diagnosisData = {};
+        let currentQuestions = [];
+        let finalSkinCode = '';
+
+        document.addEventListener('DOMContentLoaded', loadData);
+
+        async function loadData() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/data_diagnosis`);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                
+                currentQuestions = data.pertanyaan;
+                diagnosisData = data.rekomendasi;
+                
+                renderQuestions();
+
+            } catch (error) {
+                console.error('Error loading data from API:', error);
+                alert('Gagal terhubung ke Server API. Pastikan api_server.py sedang berjalan.');
+            }
+        }
+
+        function renderQuestions() {
+            const form = document.getElementById('questionnaire-form');
+            form.innerHTML = ''; 
+
+            currentQuestions.forEach((q, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.innerHTML = `
+                    <p><strong>${index + 1}.</strong> ${q.Pertanyaan}</p>
+                    <div class="radio-group">
+                        <div class="radio-option">
+                            <input type="radio" id="q${index}_ya" name="q${index}" value="1" required>
+                            <label for="q${index}_ya">YA</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="q${index}_tidak" name="q${index}" value="0" required checked>
+                            <label for="q${index}_tidak">TIDAK</label>
+                        </div>
+                    </div>
+                `;
+                form.appendChild(card);
+            });
+        }
+
+        function analyzeSkin() {
+            const form = document.getElementById('questionnaire-form');
+            const formData = new FormData(form);
+            
+            let scores = {};
+            for (const code in diagnosisData) {
+                scores[code] = 0;
+            }
+
+            let hasYes = false;
+
+            currentQuestions.forEach((q, index) => {
+                const answer = formData.get(`q${index}`);
+                if (answer === '1') {
+                    hasYes = true;
+                    const category = q.Kategori_Kulit;
+                    const bobot = q.Bobot;
+                    if (scores[category] !== undefined) {
+                        scores[category] += bobot;
+                    }
+                }
+            });
+
+            if (!hasYes) {
+                alert("Pilih minimal satu kondisi 'YA'!");
+                return;
+            }
+            
+            let maxScore = -1;
+            let finalCode = 'normal'; 
+            for (const code in scores) {
+                if (scores[code] > maxScore) {
+                    maxScore = scores[code];
+                    finalCode = code;
+                }
+            }
+
+            if (maxScore < 2) { 
+                finalCode = 'normal';
+            }
+            
+            finalSkinCode = finalCode;
+            displayResult(finalCode);
+        }
+
+        function displayResult(code) {
+            const result = diagnosisData[code];
+            
+            document.getElementById('skin-type-name').textContent = result.tipe.toUpperCase();
+            document.getElementById('bahan-aktif').textContent = result.bahan;
+            document.getElementById('tips').textContent = result.tips;
+            
+            document.getElementById('result-display').style.display = 'block';
+            document.getElementById('budget-selection').style.display = 'block';
+            document.getElementById('product-list').innerHTML = '';
+
+            document.getElementById('result-display').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function showProducts(tier) {
+            const products = diagnosisData[finalSkinCode].produk[tier];
+            const listDiv = document.getElementById('product-list');
+            
+            const tierNames = {
+                'low': 'Hemat (< 100rb)',
+                'mid': 'Standard (100-300rb)',
+                'high': 'Premium (> 300rb)'
+            };
+            
+            listDiv.innerHTML = `<h4>✨ Rekomendasi Produk ${tierNames[tier]}</h4>`;
+
+            if (products.length === 0) {
+                listDiv.innerHTML += '<p style="text-align: center; color: #999;">Data produk untuk kategori ini kosong.</p>';
+                return;
+            }
+
+            products.forEach(item => {
+                const [jenis, nama, harga] = item;
+                const productItem = document.createElement('div');
+                productItem.className = 'product-item';
+                productItem.innerHTML = `
+                    <span class="product-type">${jenis}</span>
+                    <span class="product-name">${nama}</span>
+                    <span class="product-price">Rp ${harga}</span>
+                `;
+                listDiv.appendChild(productItem);
+            });
+        }
+    </script>
+</body>
+</html>
