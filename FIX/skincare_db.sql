@@ -40,12 +40,6 @@ CREATE TABLE `admin_users` (
   `password` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Dumping data for table `admin_users`
---
-
-INSERT INTO `admin_users` (`id`, `username`, `password`) VALUES
-(1, 'admin', 'admin123');
 
 -- --------------------------------------------------------
 
@@ -90,9 +84,6 @@ CREATE TABLE `pengunjung` (
 -- Dumping data for table `pengunjung`
 --
 
-INSERT INTO `pengunjung` (`id`, `username`, `waktu_akses`, `hasil_tipe`, `gejala_dipilih`) VALUES
-('18471a60-75eb-4e34-9c14-87a33da2e3e5', 'miwa', '2025-12-02 08:41:04', 'KULIT KERING', 'Apakah kamu sering merasa kulitmu ketarik, kencang, atau bersisik setelah mencuci muka? | Apakah kamu sering melihat pori-pori besar, terutama di sekitar hidung? | Apakah kamu sering mengalami iritasi, kemerahan, atau gatal saat menggunakan produk baru? | Apakah area pipi (U-zone) cenderung normal/kering, tetapi T-zone berminyak?'),
-('428aeba8-d81b-406c-a835-e40074e44329', 'miwa', '2025-12-02 05:59:29', 'KULIT BERMINYAK', 'Apakah wajahmu sering mengkilap (berminyak) di area T-zone (dahi, hidung, dagu)? | Apakah kamu sering merasa kulitmu ketarik, kencang, atau bersisik setelah mencuci muka? | Apakah kamu sering melihat pori-pori besar, terutama di sekitar hidung?');
 
 -- --------------------------------------------------------
 

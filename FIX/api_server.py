@@ -1,3 +1,4 @@
+import os
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 import mysql.connector
@@ -17,7 +18,7 @@ DB_CONFIG = {
     'host': '192.168.100.11', 
     'database': 'skincare_db', 
     'user': 'root',           
-    'password': 'casaos' 
+    'password': os.environ.get('DB_PASSWORD', '') 
 }
 
 # ==========================================
